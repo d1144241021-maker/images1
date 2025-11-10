@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SDGs 不塑永續-淨灘</title>
+  <style>
+    html, body {
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      font-family: "Microsoft JhengHei", sans-serif;
+    }
+    body {
+      position: relative;
+      background: url('beach.jpg') no-repeat center center fixed;
+      background-size: cover;
+      overflow: hidden;
+    }
+    #header {
+      position: absolute;
+      top: 20px;
+      left: 20px;
+      font-size: 2em;
+      font-weight: bold;
+      color: white;
+      z-index: 100;
+    }
+    #score {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      font-size: 1.5em;
+      color: white;
+      z-index: 100;
+    }
+    .garbage {
+      position: absolute;
+      width: 50px;
+      height: 50px;
+      background-size: contain;
+      background-repeat: no-repeat;
+      cursor: pointer;
+    }
+    .message {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background-color: rgba(0, 0, 0, 0.7);
+      color: white;
+      padding: 20px 30px;
+      border-radius: 10px;
+      font-size: 1.5em;
+      text-align: center;
+      display: none;
+      z-index: 200;
+    }
+    .message button {
+      margin-top: 15px;
+      padding: 10px 20px;
+      font-size: 1em;
+      background-color: #0078d7;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div id="header">SDGs 不塑永續-淨灘</div>
+  <div id="score">分數：0</div>
+
+  <!-- 任務成功訊息 -->
+  <div id="message" class="message">
+    <div id="messageText">任務成功！</div>
+    <button id="nextLevelBtn">前往下一關</button>
+  </div>
+
+  <script>
+    let score = 0;
+    const garbageData = [
+      { src: 'bottle.png', size: 2 },
+      { src: 'box.png', size: 3 },
+      { src: 'bag.png', size: 1 },
+      { src: 'net.png', size: 4 },
+      { src: 'cup.png', size: 2 },
+    ];
+    const totalGarbage = 50;
+
+    const scoreDisplay = document.getElementById('score');
+    const messageBox = document.getElementById('message');
+    const messageText = document.getElementById('messageText');
+    const nextLevelBtn = document.getElementById('nextLevelBtn');
+
+    function generateGarbage() {
+      for (let i = 0; i < totalGarbage; i++) {
+        const garbage = garbageData[Math.floor(Math.random() * garbageData.length)];
+        const garbageElement = document.createElement('div');
+
+        garbageElement.classList.add('garbage');
+        garbageElement.style.backgroundImage = `url('${garbage.src}')`;
+
+        // 隨機位置：水平 0~95%，垂直 50~95%
+        const randomX = Math.random() * 95;
+        const randomY = 50 + Math.random() * 45;
+        garbageElement.style.left = randomX + '%';
+        garbageElement.style.top = randomY + '%';
+
+        // 隨機旋轉
+        const randomRotation = Math.random() * 360;
+        garbageElement.style.transform = `rotate(${randomRotation}deg)`;
+
+        // 設定分數與狀態
+        garbageElement.dataset.size = garbage.size;
+        garbageElement.dataset.isClicked = 'false';
+
+        // 點擊得分
+        garbageElement.onclick = function() {
+          if (garbageElement.dataset.isClicked === 'false') {
+            garbageElement.dataset.isClicked = 'true';
+            score += garbage.size;
+            scoreDisplay.textContent = `分數：${score}`;
+            garbageElement.style.visibility = 'hidden';
+            checkAllCollected();
+          }
+        };
+
+        document.body.appendChild(garbageElement);
+      }
+    }
+
+    // 檢查是否所有垃圾已被清理
+    function checkAllCollected() {
+      const allGarbage = document.querySelectorAll('.garbage');
+      const allCollected = Array.from(allGarbage).every(g => g.dataset.isClicked === 'true');
+      if (allCollected) {
+        setTimeout(() => {
+          messageText.textContent = '任務成功！';
+          messageBox.style.display = 'block';
+        }, 500);
+      }
+    }
+
+    // 前往下一關
+    nextLevelBtn.onclick = function() {
+      window.location.href = 'level2.html';
+    };
+
+    // 初始化遊戲
+    generateGarbage();
+  </script>
+</body>
+</html>
+
